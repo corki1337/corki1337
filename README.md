@@ -30,11 +30,12 @@
 
 #### ⚖️ [STM32 Self-Balancing Robot](https://github.com/corki1337/stm32-self-balancing-robot)
 > *A two-wheeled inverted-pendulum robot on STM32L476 with FreeRTOS, remote-controlled over ExpressLRS.*
-- **Cascaded control:** PD tilt-angle loop at **1 kHz** with the derivative taken directly from the gyroscope, driven by a PI wheel-speed loop at 100 Hz, with anti-windup and fixed-period scheduling.
-- **Sensor fusion:** MPU6050 over I²C, complementary filter for tilt estimation and gyro bias calibration at startup.
-- **CRSF protocol from scratch:** 420 kbaud UART with **DMA Receive-to-Idle**, frame synchronization, CRC-8 validation and 16×11-bit channel unpacking. ISR-to-task notifications, a latest-value queue between tasks and a 200 ms link-loss failsafe.
+- **Two interchangeable controllers:** cascaded PID (PI wheel-speed loop at 100 Hz → PD tilt loop at **1 kHz**, gyro D-term, anti-windup) or a **full-state LQR** designed in MATLAB from a 4-state model with DC-motor back-EMF.
+- **State estimation:** MPU6050 over I²C with a two-state **Kalman filter** (tilt angle + gyro bias), tuned against a complementary filter from logged data; wheel speed from a sliding window over encoder counts.
+- **CRSF protocol from scratch:** 420 kbaud UART with **DMA Receive-to-Idle**, CRC-8 validation and 16×11-bit channel unpacking, processed in a task with a 200 ms link-loss failsafe.
+- **Tested & observable:** host-side unit tests (Unity + AddressSanitizer) run in **GitHub Actions**, 100 Hz UART telemetry with Python logging and plotting scripts.
 - **Motor control:** Dual DRV8874 H-bridges at 20 kHz PWM, quadrature encoders on hardware timers, fall detection with motor cut-off.
-- `C` • `STM32 HAL` • `FreeRTOS` • `DMA` • `UART` • `I²C` • `PWM` • `PID Control`
+- `C` • `STM32 HAL` • `FreeRTOS` • `DMA` • `LQR` • `Kalman Filter` • `MATLAB` • `CI`
 
 ---
 
@@ -68,7 +69,7 @@
 ### 🛠️ Tech Stack & Tooling
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=c,cpp,python,cmake,linux,git,ros,opencv,arduino,raspberrypi,vscode&theme=dark" alt="Tech Stack" />
+  <img src="https://skillicons.dev/icons?i=c,cpp,python,matlab,cmake,linux,git,githubactions,ros,opencv,arduino,raspberrypi,vscode&theme=dark" alt="Tech Stack" />
 </div>
 
 <br/>
@@ -77,10 +78,10 @@
 | :--- | :--- |
 | **Microcontrollers** | STM32 (HAL, CubeMX), ESP32-S3 (ESP-IDF), Arduino, Raspberry Pi |
 | **Embedded** | FreeRTOS, DMA, UART, SPI, I²C, I2S, ADC, PWM, timers & encoders |
-| **Control & Robotics** | PID / cascaded control, sensor fusion, ROS 2, micro-ROS |
+| **Control & Robotics** | PID / cascaded control, LQR, Kalman filtering, MATLAB, ROS 2, micro-ROS |
 | **Languages** | C, C++17, Python |
 | **Vision** | OpenCV, GStreamer |
-| **Environment** | Linux (Ubuntu), Git, CMake, STM32CubeIDE, VS Code |
+| **Environment** | Linux (Ubuntu), Git, GitHub Actions, CMake, STM32CubeIDE, VS Code |
 
 ---
 
